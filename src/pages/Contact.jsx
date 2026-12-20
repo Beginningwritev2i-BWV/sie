@@ -1,196 +1,313 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { MapPin, Mail, Phone, ArrowUpRight, Send } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Send,
+  CheckCircle2,
+  ArrowUpRight,
+  Building2
+} from "lucide-react";
+
+import { supabase } from "../lib/supabase";
 
 export default function Contact() {
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
-    subject: "General Enquiry",
+    subject: "",
     message: ""
   });
 
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const recipient = "chamolik417@gmail.com";
-    const subject = encodeURIComponent(form.subject);
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\n\nMessage:\n${form.message}`
-    );
+    setLoading(true);
+    setSuccess("");
+    setError("");
 
-    window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+    try {
+      const { error: submitError } = await supabase
+        .from("contact_messages")
+        .insert([
+          {
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+            subject: formData.subject.trim(),
+            message: formData.message.trim()
+          }
+        ]);
+
+      if (submitError) {
+        throw submitError;
+      }
+
+      setSuccess(
+        "Thank you! Your message has been submitted successfully. Our team will contact you soon."
+      );
+
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: ""
+      });
+
+    } catch (err) {
+      console.error("Contact form error:", err);
+      setError(
+        "Your message could not be submitted. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="contact-page">
+    <main className="contact-page">
 
-      {/* Hero */}
+      {/* HERO SECTION */}
       <section className="contact-hero">
-        <div className="container">
-          <span className="contact-label">CONTACT US</span>
+        <div className="contact-hero-content">
+          <span className="contact-eyebrow">
+            <span></span> GET IN TOUCH
+          </span>
+
           <h1>
             Let's Start a
             <br />
             <span>Conversation.</span>
           </h1>
+
           <p>
             Have a question, business enquiry or partnership idea?
             We would love to hear from you.
+            Connect with SHIV AURA INFINITY.
+          </p>
+
+          <a href="#contact-form" className="contact-hero-btn">
+            Send an Enquiry
+            <ArrowUpRight size={18} />
+          </a>
+        </div>
+
+        <div className="contact-hero-side">
+          <div className="contact-hero-circle">
+            <Building2 size={75} strokeWidth={1} />
+            <span>SHIV AURA INFINITY</span>
+            <small>Building Ideas. Creating Opportunities.</small>
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT INFORMATION */}
+      <section className="contact-info-section">
+
+        <div className="contact-section-heading">
+          <span>WE ARE HERE TO HELP</span>
+          <h2>Connect With Our Team</h2>
+          <p>
+            Choose your preferred way to get in touch with us.
           </p>
         </div>
-      </section>
 
-      {/* Contact Section */}
-      <section className="contact-main section-padding">
-        <div className="container contact-layout">
+        <div className="contact-info-grid">
 
-          <div className="contact-info">
-            <span className="section-label">GET IN TOUCH</span>
-            <h2>We Are Here to Connect With You.</h2>
-            <p>
-              Whether you are a customer, aspiring entrepreneur,
-              business partner or brand representative, reach out
-              to us and start a conversation.
-            </p>
-
-            <div className="contact-info-card">
-              <div className="contact-icon"><MapPin /></div>
-              <div>
-                <h3>Our Roots</h3>
-                <p>Dehradun, Uttarakhand, India</p>
-              </div>
+          <div className="contact-info-card">
+            <div className="contact-info-icon">
+              <Mail />
             </div>
-
-            <div className="contact-info-card">
-              <div className="contact-icon"><Mail /></div>
-              <div>
-                <h3>Email Enquiries</h3>
-                <p>Connect with us through the enquiry form.</p>
-              </div>
-            </div>
-
-            <div className="contact-info-card">
-              <div className="contact-icon"><Phone /></div>
-              <div>
-                <h3>Business Enquiries</h3>
-                <p>Send us your details and our team can connect with you.</p>
-              </div>
-            </div>
-
-            <div className="contact-company">
-              SHIV AURA INFINITY
-              <small>Building Ideas. Creating Opportunities.</small>
-            </div>
+            <h3>Email Us</h3>
+            <p>Send us your questions and enquiries.</p>
+            <a href="mailto:info@shivaura.com">
+              Email Our Team <ArrowUpRight size={15} />
+            </a>
           </div>
 
-          {/* Form */}
-          <div className="contact-form-wrapper">
-            <div className="contact-form-heading">
-              <span className="section-label">SEND AN ENQUIRY</span>
-              <h2>Write to Our Team</h2>
-              <p>Fill in the details below to get started.</p>
+          <div className="contact-info-card">
+            <div className="contact-info-icon">
+              <Phone />
             </div>
+            <h3>Call Us</h3>
+            <p>Connect with our team for assistance.</p>
+            <span>Contact details coming soon</span>
+          </div>
 
-            <form className="contact-form" onSubmit={handleSubmit}>
+          <div className="contact-info-card">
+            <div className="contact-info-icon">
+              <MapPin />
+            </div>
+            <h3>Our Location</h3>
+            <p>Our company was founded in Dehradun, India.</p>
+            <span>Dehradun, Uttarakhand, India</span>
+          </div>
+
+        </div>
+      </section>
+
+      {/* CONTACT FORM */}
+      <section className="contact-form-section" id="contact-form">
+
+        <div className="contact-form-left">
+          <span className="contact-eyebrow">
+            CONTACT OUR TEAM
+          </span>
+
+          <h2>
+            Tell Us What
+            <br />
+            <span>You're Looking For.</span>
+          </h2>
+
+          <p>
+            Whether it's a general enquiry, career opportunity,
+            business collaboration or feedback, send us a message.
+            Our team will review your enquiry.
+          </p>
+
+          <div className="contact-form-note">
+            <CheckCircle2 size={21} />
+            <span>
+              Your enquiry will be securely submitted to our
+              contact database.
+            </span>
+          </div>
+        </div>
+
+        <div className="contact-form-card">
+
+          <h3>Send Us a Message</h3>
+          <p>Fill in the details below.</p>
+
+          <form onSubmit={handleSubmit}>
+
+            <div className="contact-input-row">
               <div className="contact-field">
-                <label htmlFor="name">Full Name *</label>
+                <label>Full Name *</label>
                 <input
-                  id="name"
+                  type="text"
                   name="name"
-                  value={form.name}
+                  placeholder="Enter your name"
+                  value={formData.name}
                   onChange={handleChange}
-                  placeholder="Enter your full name"
+                  minLength={2}
+                  maxLength={100}
+                  autoComplete="name"
                   required
                 />
               </div>
 
               <div className="contact-field">
-                <label htmlFor="email">Email Address *</label>
+                <label>Email Address *</label>
                 <input
-                  id="email"
                   type="email"
                   name="email"
-                  value={form.email}
-                  onChange={handleChange}
                   placeholder="Enter your email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  maxLength={255}
+                  autoComplete="email"
                   required
                 />
               </div>
+            </div>
 
+            <div className="contact-input-row">
               <div className="contact-field">
-                <label htmlFor="phone">Phone Number</label>
+                <label>Phone Number</label>
                 <input
-                  id="phone"
                   type="tel"
                   name="phone"
-                  value={form.phone}
+                  placeholder="Enter phone number"
+                  value={formData.phone}
                   onChange={handleChange}
-                  placeholder="Enter your phone number"
+                  autoComplete="tel"
                 />
               </div>
 
               <div className="contact-field">
-                <label htmlFor="subject">Enquiry Type *</label>
-                <select
-                  id="subject"
+                <label>Subject *</label>
+                <input
+                  type="text"
                   name="subject"
-                  value={form.subject}
+                  placeholder="Enter subject"
+                  value={formData.subject}
                   onChange={handleChange}
-                  required
-                >
-                  <option>General Enquiry</option>
-                  <option>Product Enquiry</option>
-                  <option>Business Partnership</option>
-                  <option>Career Opportunity</option>
-                  <option>Seller Registration</option>
-                  <option>Brand Collaboration</option>
-                </select>
-              </div>
-
-              <div className="contact-field">
-                <label htmlFor="message">Your Message *</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={form.message}
-                  onChange={handleChange}
-                  placeholder="Tell us how we can help..."
-                  rows="5"
+                  minLength={2}
+                  maxLength={150}
                   required
                 />
               </div>
+            </div>
 
-              <button type="submit" className="contact-submit">
-                Send Enquiry <Send size={17} />
-              </button>
+            <div className="contact-field">
+              <label>Your Message *</label>
+              <textarea
+                name="message"
+                placeholder="Write your message here..."
+                rows="6"
+                value={formData.message}
+                onChange={handleChange}
+                minLength={10}
+                maxLength={5000}
+                required
+              />
+            </div>
 
-              <p className="contact-form-note">
-                Your email application will open with your enquiry
-                details ready to send.
-              </p>
-            </form>
-          </div>
+            {success && (
+              <div className="contact-success">
+                <CheckCircle2 size={20} />
+                {success}
+              </div>
+            )}
+
+            {error && (
+              <div className="contact-error">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="contact-submit-btn"
+              disabled={loading}
+            >
+              {loading ? "Submitting..." : "Submit Message"}
+              {!loading && <Send size={18} />}
+            </button>
+
+            <small className="contact-privacy">
+              Your information will be used to respond to your enquiry.
+            </small>
+
+          </form>
         </div>
       </section>
 
-      {/* Closing */}
+      {/* BOTTOM SECTION */}
       <section className="contact-bottom">
-        <div className="container">
-          <span className="contact-label">SHIV AURA INFINITY</span>
-          <h2>Every Great Connection Starts With a Conversation.</h2>
-          <Link to="/about">
-            Discover Our Company <ArrowUpRight size={17} />
-          </Link>
-        </div>
+        <span>SHIV AURA INFINITY</span>
+        <h2>Building Relationships. Creating Opportunities.</h2>
+        <p>
+          We believe every meaningful connection begins with a conversation.
+        </p>
       </section>
 
-    </div>
+    </main>
   );
 }

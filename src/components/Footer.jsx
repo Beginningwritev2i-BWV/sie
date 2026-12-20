@@ -1,11 +1,12 @@
 
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, LockKeyhole } from "lucide-react";
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-main">
+
         <div className="footer-brand">
           <Link to="/" className="brand footer-logo">
             <img
@@ -46,17 +47,30 @@ export default function Footer() {
         <div className="footer-column">
           <h4>Our Company</h4>
           <p>SHIVAURA INFINITY E-COMMERCE PVT LTD</p>
+          <p>
+            Near Sanjivani Clinic, Upper Tunwala Chowk,
+            Dehradun - 248005 (Uttarakhand), INDIA
+          </p>
+          <p>91+ 9368325696</p>
           <Link to="/about">
             Discover Our Company <ArrowUpRight size={15} />
           </Link>
         </div>
+
       </div>
 
       <div className="container footer-bottom">
         <span>
           © {new Date().getFullYear()} SHIVAURA INFINITY E-COMMERCE PVT LTD.
         </span>
+
         <span>All Rights Reserved.</span>
+
+        <Link to="/admin-login" className="footer-admin-link">
+          <LockKeyhole size={14} />
+          Admin Login
+          <ArrowUpRight size={13} />
+        </Link>
       </div>
     </footer>
   );
